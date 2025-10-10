@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<hopsanobjectappearance version="0.3">
+	<modelobject recompilable="true" displayname="UnrealReceive" typename="UnrealReceive" sourcecode="UnrealReceive.hpp" libpath="">
+		<icons>
+			<icon scale="1" path="UnrealReceive.svg" iconrotation="ON" type="user"/>
+		</icons>
+		<ports>
+			<port y="0.06" name="windheading" x="1" a="0"/>
+			<port y="0.12" name="windspeed" x="1" a="0"/>
+			<port y="0.18" name="cmdelevator" x="1" a="0"/>
+			<port y="0.24" name="cmdaileron" x="1" a="0"/>
+			<port y="0.30" name="cmdrudder" x="1" a="0"/>
+			<port y="0.36" name="cmdthrottle" x="1" a="0"/>
+			<port y="0.42" name="grounddistance" x="1" a="0"/>
+		</ports>
+	</modelobject>
+</hopsanobjectappearance>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<hopsanobjectappearance version="0.3">
+	<modelobject recompilable="true" displayname="UnrealSend" typename="UnrealSend" sourcecode="UnrealSend.hpp" libpath="">
+		<icons>
+			<icon scale="1" path="UnrealSend.svg" iconrotation="ON" type="user"/>
+		</icons>
+		<ports>
+			<port y="0.06" name="roll" x="0" a="180"/>
+			<port y="0.12" name="pitch" x="0" a="180"/>
+			<port y="0.18" name="heading" x="0" a="180"/>
+			<port y="0.24" name="longitude" x="0" a="180"/>
+			<port y="0.30" name="latitude" x="0" a="180"/>
+			<port y="0.36" name="altitude" x="0" a="180"/>
+			<port y="0.42" name="elevator" x="0" a="180"/>
+			<port y="0.48" name="rudder" x="0" a="180"/>
+			<port y="0.54" name="aileronL" x="0" a="180"/>
+			<port y="0.60" name="aileronR" x="0" a="180"/>
+			<port y="0.66" name="landgear" x="0" a="180"/>
+			<port y="0.72" name="alpha" x="0" a="180"/>
+			<port y="0.78" name="beta" x="0" a="180"/>
+			<port y="0.84" name="airspeed" x="0" a="180"/>
+		</ports>
+	</modelobject>
+</hopsanobjectappearance>
