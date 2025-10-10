@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<hopsancomponentlibrary version="0.3">
+  <id>ce0c386d-0511-4f20-9511-b400c146519d</id>
+  <name>Unreal_Lib</name>
+  <lib debug_ext="_d">Unreal_Lib</lib>
+  <buildflags>
+	  <lflags os="win">-lws2_32</lflags>
+	  <lflags os="win"> -D_USE_MATH_DEFINES=""</lflags>
+  </buildflags>
+
+
+
+  <source>Unreal_Lib.cpp</source>
+
+	<component>UnrealSend.hpp</component>
+	<component>UnrealReceive.hpp</component>
+
+	<componentxml>UnrealSend.xml</componentxml>
+	<componentxml>UnrealReceive.xml</componentxml>
+
+</hopsancomponentlibrary>
