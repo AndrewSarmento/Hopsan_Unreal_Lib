@@ -1,0 +1,2 @@
+Currently, there is a bug in Hopsan that ignores OS-specific flags in .xml files, causing compilation of libraries to fail on Linux, to circumvent this, compile the libraries yourself by removing the `-lws2_32` flag from the `compile.sh` file and running it.
+Also, make sure that the path variables (`-I`, `--rpath`, `-L`) are correct for your system.
