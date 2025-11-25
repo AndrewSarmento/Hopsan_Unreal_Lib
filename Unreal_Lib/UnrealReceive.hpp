@@ -181,7 +181,7 @@ namespace hopsan {
             initialize();
 
             struct sockaddr_in si_other;
-            int slen = sizeof(si_other);
+            socklen_t slen = sizeof(si_other); // Use socklen_t instead of int for portability
 
             fd_set fds;
             FD_ZERO(&fds);
