@@ -82,7 +82,12 @@ namespace hopsan {
     private:
         HString mAddress;
         int mPort;
-        int mSocket;
+    // Cross-platform socket handle. On Windows SOCKET is an unsigned type, on POSIX it's an int.
+#ifdef _WIN32
+    SOCKET mSocket;
+#else
+    int mSocket;
+#endif
         double mFreq;
         double mNextSend;
         double terrainalt;
@@ -124,13 +129,16 @@ namespace hopsan {
 
         void initialize()
         {
-            //Startup WSA
-            WSADATA wsaData;
             int status;
+
+#ifdef _WIN32
+            // Startup Winsock on Windows
+            WSADATA wsaData;
             if ((status = WSAStartup(MAKEWORD(2, 2), &wsaData)) != 0) {
-                stopSimulation("WSAStartup()) failed: " + to_hstring(gai_strerror(status)));
+                stopSimulation("WSAStartup() failed: " + to_hstring(status));
                 return;
             }
+#endif
 
             //Get address and port for Unreal
             struct addrinfo hints, * servinfo;
@@ -138,25 +146,46 @@ namespace hopsan {
             hints.ai_family = AF_INET;
             hints.ai_socktype = SOCK_DGRAM;
             if ((status = getaddrinfo(mAddress.c_str(), to_hstring(mPort).c_str(), &hints, &servinfo)) != 0) {
-                stopSimulation("getaddrinfo()) failed: " + to_hstring(gai_strerror(status)));
-                WSACleanup;
+                stopSimulation("getaddrinfo() failed: " + to_hstring(status));
+#ifdef _WIN32
+                WSACleanup();
+#endif
                 return;
             }
 
             //Create socket
-            if ((mSocket = socket(servinfo->ai_family, servinfo->ai_socktype, servinfo->ai_protocol)) == -1) {
-                stopSimulation("socket() failed: " + to_hstring(mSocket) + " (" + to_hstring(gai_strerror(mSocket)) + ")");
+            mSocket = socket(servinfo->ai_family, servinfo->ai_socktype, servinfo->ai_protocol);
+#ifdef _WIN32
+            if (mSocket == INVALID_SOCKET) {
+                stopSimulation("socket() failed: " + to_hstring(WSAGetLastError()));
+                freeaddrinfo(servinfo);
                 WSACleanup();
+                return;
+            }
+#else
+            if (mSocket == -1) {
+                stopSimulation("socket() failed: " + to_hstring(errno) + " (" + to_hstring(strerror(errno)) + ")");
+                freeaddrinfo(servinfo);
+                return;
+            }
+#endif
+
+            //Connect to Unreal socket
+            if ((status = connect(mSocket, servinfo->ai_addr, (int)servinfo->ai_addrlen)) < 0) {
+#ifdef _WIN32
+                closesocket(mSocket);
+                stopSimulation("connect() failed: " + to_hstring(WSAGetLastError()));
+                WSACleanup();
+#else
+                close(mSocket);
+                stopSimulation("connect() failed: " + to_hstring(errno) + " (" + to_hstring(strerror(errno)) + ")");
+#endif
+                freeaddrinfo(servinfo);
                 return;
             }
 
-            //Connect to Unreal socket
-            if ((status = connect(mSocket, servinfo->ai_addr, servinfo->ai_addrlen)) < 0) {
-                close(mSocket);
-                stopSimulation("connect() failed: " + to_hstring(errno) + " (" + to_hstring(gai_strerror(errno)) + ")");
-                WSACleanup();
-                return;
-            }
+            // Done with addrinfo
+            freeaddrinfo(servinfo);
 
             mNextSend = 0;
         }
@@ -194,7 +223,18 @@ namespace hopsan {
                 mData.airspeed = (*mpAirspeed);
                 
                 
-                send(mSocket, (char*)(&mData), sizeof(mData), 0);
+                // send UDP datagram
+#ifdef _WIN32
+                int sent = send(mSocket, (const char*)(&mData), sizeof(mData), 0);
+                if (sent == SOCKET_ERROR) {
+                    addDebugMessage("send() failed: " + to_hstring(WSAGetLastError()));
+                }
+#else
+                ssize_t sent = send(mSocket, (const char*)(&mData), sizeof(mData), 0);
+                if (sent == -1) {
+                    addDebugMessage("send() failed: " + to_hstring(errno) + " (" + to_hstring(strerror(errno)) + ")");
+                }
+#endif
 
                 mNextSend = mTime + 1.0 / mFreq;
             }
@@ -203,8 +243,12 @@ namespace hopsan {
         //Finalize
         void finalize()
         {
-            close(mSocket);
+#ifdef _WIN32
+            closesocket(mSocket);
             WSACleanup();
+#else
+            close(mSocket);
+#endif
         }
 
     };
